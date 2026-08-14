@@ -1,0 +1,83 @@
+# auto fix pr from https://pre-commit.ci
+ci:
+  autofix_prs: true # true：自动修复回推PR； false：PR仅检查不提交；可在PR下评论或打上标签pre-commit.ci autofix，手动触发自动修复
+  autoupdate_schedule: weekly # 按周期自动更新钩子版本；可选：'weekly'（默认）, 'monthly', 'quarterly'
+# pre-commit配置，首次使用需执行以下命令确保生效，可在代码提交前拦截并检查
+# pip install pre-commit  # 安装pre-commit工具
+# pre-commit install  # 安装git hook，请在代码仓根目录执行
+repos:
+  # ===================== 通用基础钩子（所有语言） =====================
+  # pre-commit官方检查工具
+  #- repo: https://github.com/pre-commit/pre-commit-hooks
+  - repo: https://gitcode.com/gh_mirrors/pr/pre-commit-hooks # 国内网络可使用gitcode镜像仓加速下载
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace # 移除行尾空白字符
+      - id: end-of-file-fixer # 确保文件以换行符结尾
+      - id: check-yaml # 校验 YAML 文件语法
+      - id: check-json # 校验 JSON 文件语法
+      - id: check-xml # 校验 XML 文件语法
+      # - id: check-merge-conflict # 检查未解决的合并冲突标记
+      - id: check-added-large-files # 拦截超大文件提交（默认500KB）
+      #  args: ["--maxkb", "500"]  # 支持自定义修改
+      - id: detect-private-key # 检测私钥/敏感信息泄露
+
+  # gitleaks：开源生态最主流的敏感信息扫描工具
+  # 安装说明：自动安装依赖go运行环境，有外网代理可自动编译安装（200M+），国内网络无代理建议先手动下载并安装go环境：https://golang.google.cn/dl
+  #- repo: https://github.com/gitleaks/gitleaks
+  - repo: https://gitcode.com/GitHub_Trending/gi/gitleaks # 国内网络可使用gitcode镜像仓加速下载
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  #       entry: gitleaks dir
+
+  # detect-secrets：由 Yelp 开发，用于 在 Git 仓库中检测敏感信息，可作为gitleaks的备选
+  # - repo: https://github.com/Yelp/detect-secrets
+  # - repo: https://gitcode.com/gh_mirrors/de/detect-secrets # 使用gitcode镜像加速
+  #   rev: v1.5.0
+  #   hooks:
+  #     - id: detect-secrets
+
+  # ===================== C/C++ 语言 =====================
+  # clang-format: C/C++最主流的代码格式化工具
+  # - repo: https://github.com/pre-commit/mirrors-clang-format
+  #   rev: v20.1.7
+  #   hooks:
+  #     - id: clang-format # C/C++ 代码格式化
+  #       types_or: [ c, c++ ] # 参考：https://pre-commit.com/#filtering-files-with-types
+  #       args: [ "--style=Google", "--verbose" ] # 主流风格：LLVM/Google/File(读取根目录.clang-format配置)
+
+  # ===================== Python 语言 ==========
+  # ruff：python高性能代码检查工具。官方接入指导：https://docs.astral.sh/ruff/integrations/#pre-commit
+  #- repo: https://github.com/astral-sh/ruff-pre-commit
+  # - repo: https://gitcode.com/gh_mirrors/ru/ruff-pre-commit # 国内使用gitcode镜像仓加速下载
+  #   rev: v0.15.8
+  #   hooks:
+  #     # 代码格式化：缩进、换行、空格、引号风格、行宽、括号位置、注释对齐、空行规范等
+  #     - id: ruff-format
+  #     # 静态代码分析：未使用变量、未定义变量、死代码、类型错误、导入未排序、PEP8 违规、代码异味、安全漏洞等
+  #     - id: ruff-check
+  #       args: [
+  #         "--fix", # 可选，启用自动修复（如未使用的导入、未使用变量等）
+  #       ]
+
+  #===================== Shell 语言 =====================
+  #shellcheck: shell语法静态检查工具
+  #- repo: https://github.com/shellcheck-py/shellcheck-py
+  #  rev: v0.11.0.1
+  #  hooks:
+  #    - id: shellcheck
+  #      args: [ "--severity=warning" ] # 仅拦截警告及以上问题
+  #shfmt: shell代码格式化工具
+  #- repo: https://github.com/scop/pre-commit-shfmt
+  #  rev: v3.13.0-1
+  #  hooks:
+  #    - id: shfmt
+
+  # ===================== Markdown =====================
+  # - repo: https://github.com/igorshubovych/markdownlint-cli
+  # - repo: https://gitcode.com/gh_mirrors/ma/markdownlint-cli # 使用gitcode镜像加速
+  #   rev: v0.48.0
+  #   hooks:
+  #     - id: markdownlint
+  #       args: [ "--fix" ] # 可选，自动修复部分问题
